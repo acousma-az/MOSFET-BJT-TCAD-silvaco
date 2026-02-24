@@ -1,0 +1,92 @@
+go athena
+
+# 1. 定义网格
+# ------------------------------------------------
+line x loc=0 spac=0.2
+line x loc=5 spac=0.2
+
+line y loc=0 spac=0.1
+line y loc=6 spac=0.5
+
+# 2. 初始化 (模拟 N+ 衬底作为 Collector 的接触端)
+# ------------------------------------------------
+# 我们直接从 N 型硅开始，省去埋层步骤，效果一样
+init silicon c.phosphor=1.0e19 orientation=100 two.d
+
+# 3. 生长外延层 (Collector 耗尽区 - 决定击穿电压的核心)
+# ------------------------------------------------
+# 重点：要抗住 80V，浓度要在 6e15 左右，厚度至少 4-5um
+# 这里的 c.phosphor=6.0e15 是实现 80V 的关键
+epitaxy time=15 minutes temp=1000 thickness=5.0 dy=0.05 ydy=0 min.dy=0.02 c.phosphor=6.0e15
+
+# 4. 氧化层 (Mask)
+# ------------------------------------------------
+deposit oxide thick=0.5 divisions=3
+
+# 开 Base 窗口
+etch oxide start x=1.00 y=-5.50
+etch cont x=4.00 y=-5.50
+etch cont x=4.00 y=-5.00
+etch done x=1.00 y=-5.00
+
+# 5. Base 注入与推结 (形成 PN 结)
+# ------------------------------------------------
+# 注入硼 (P型)
+implant boron dose=2e14 energy=40 tilt=7 rotation=0 crystal
+
+# 退火/扩散 (把结推深一点，形成稳定的 PN 结)
+diffus time=45 minutes temp=1050 nitro
+
+# 6. 金属化与电极
+# ------------------------------------------------
+# 刻蚀掉所有氧化层，做最简单的电极接触
+etch oxide all
+
+deposit aluminum thick=0.5 divisions=3
+
+# 刻蚀铝，把 Base 和 Collector 分开
+# 假设左边 x=0~2.5 是 Base，右边 x=2.5~5 是 Collector (通过 N+ 衬底接触，或者直接表面接触)
+# 为了简单，我们在表面做两个电极，通过蚀刻分开
+etch aluminum start x=0 y=-6.0
+etch cont x=2.2 y=-6.0
+etch cont x=2.2 y=-5.0
+etch done x=0 y=-5.0
+
+etch aluminum start x=2.4 y=-6.0
+etch cont x=5 y=-6.0
+etch cont x=5 y=-5.0
+etch done x=2.4 y=-5.0
+
+# 7. 定义电极 (关键步骤)
+# ------------------------------------------------
+
+# Base 电极 (P区上方)
+# 刚才我们在 x=1~4 做了 P 型注入，所以放在 x=1.5 处肯定接触的是 P 层
+electrode name=base x=2.3 y=-5.6
+
+# Collector 电极 (N区上方/或底部)
+# 因为这是 Athena 工艺仿真，通常 Collector 在底部。
+# 但为了方便，我们直接定义底部为 Collector 电极
+electrode name=collector backside
+
+# 8. 保存结构
+# ------------------------------------------------
+structure outfile=bjtchange1.str
+go atlas
+init infile=bjtchange1.str 
+models bipolar print
+impact selb
+method gummel newton maxtrap=10 climit=1e-4
+
+log off
+solve init
+
+solve vbase=0
+
+contact name=vemitter current
+log outf=BJTbreakdown_1.log
+
+solve vcollector=0.0 vstep=1 vfinal=85 name=collector
+tonyplot BJTbreakdown_1.log
+
+quit    

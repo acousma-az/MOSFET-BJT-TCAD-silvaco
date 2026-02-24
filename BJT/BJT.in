@@ -1,0 +1,219 @@
+go athena
+#
+line x loc=0.00 spac=1
+#x4-x7处网格加密处理确保后续电极处etch精准
+line x loc=5.50 spac=0.1
+line x loc=6.50 spac=0.1
+line x loc=18.00 spac=1
+line y loc=0.00 spac=0.50
+line y loc=2 spac=1.0
+#structure mirror right
+#
+init silicon c.boron=1.0e11 orientation=100 two.d
+# relax silicon x.min=9.00 x.max=13.00 y.min=-2 y.max=0.00
+#
+deposit oxide thick=0.5
+#
+etch oxide start x=2.00 y=-0.50
+etch cont x=10.0 y=-0.50
+etch cont x=10.0 y=0.00
+etch done x=2.00 y=0.00
+implant arsenic dose=3.5e16 energy=200 gauss tilt=0 rotation=0 amorph
+#diffus time=20 minutes temp=1100 nitro c.arsenic =5e19
+#diffuse time=20 minutes temp=900
+#或etch oxide all
+strip oxide
+#line y loc=-2.00 spac=0.005
+#line y loc=0.00 spac=0.005
+#
+epitaxy time=30 minutes temp=1000 thickness=3 divisions=15 dy=0.2 ydy=2 c.phosphor=1e11
+epitaxy time=30 minutes temp=1000 thickness=3 divisions=30 dy=0.02 ydy=0.15 c.phosphor=1e11
+#
+deposit oxide thick=1
+#
+etch oxide start x=3.50 y=-7
+etch cont x=8.5 y=-7
+etch cont x=8.5 y=-6
+etch done x=3.50 y=-6
+#implant boron dose=5.0e11 energy=50 gauss tilt=0 rotation=0 amorph
+diffus time =10 minutes temp=1200 nitro c.boron =1e17
+#
+etch oxide all
+#
+deposit oxide thick=1.00
+#
+etch oxide start x=5.5 y=-7.00
+etch cont x=6.5 y=-7.00
+etch cont x=6.5 y=-6.00
+etch done x=5.5 y=-6.00
+#
+etch oxide start x=16 y=-7.00
+etch cont x=17 y=-7.00
+etch cont x=17 y=-6.00
+etch done x=16 y=-6.00
+implant arsenic dose=2.0e15 energy=40 gauss tilt=0 rotation=0 amorph
+#diffus time =15 minutes temp=1200 nitro c.arsenic=1e19
+# 注入后退火激活
+diffuse time=30 minutes temp=1122
+#
+etch oxide all
+#cmp silicon thickness=0.05
+#
+etch oxide all
+#
+deposit oxide thick=0.5
+#
+etch oxide start x=5.7 y=-6.5
+etch cont x=6.3 y=-6.5
+etch cont x=6.3 y=-5.5
+etch done x=5.7 y=-5.5
+#
+etch oxide start x=4.3 y=-6.5
+etch cont x=4.6 y=-6.5
+etch cont x=4.6 y=-5.5
+etch done x=4.3 y=-5.5
+#
+etch oxide start x=16 y=-6.5
+etch cont x=17 y=-6.5
+etch cont x=17 y=-5.5
+etch done x=16 y=-5.5
+deposit alumin thick =0.5
+etch alumin start x=5.0 y=-7.0
+etch continue x=5.0 y=-6.5
+etch continue x=5.4 y=-6.5
+etch done x=5.4 y=-7.0
+etch alumin start x=9 y=-7.0
+etch continue x=9 y=-6.5
+etch continue x=12 y=-6.5
+etch done x=12 y=-7.0
+etch alumin start x=0.0 y=-7.0
+etch continue x=0.0 y=-6.5
+etch continue x=1 y=-6.5
+etch done x=1 y=-7.0
+electrode name =emitter x=6 y=-6.2
+electrode name =base x=4.4 y=-6.2
+electrode name =collector x=16.6 y=-6.2
+extract name ="nxj" xj silicon mat.occno =1 x.val=6 junc.occno=2
+extract name="e mobility" curve(depth, (impurity="e- mobility" material="Silicon" x.val=6))
+structure outfile=bjt.str
+#tonyplot bjt.str
+quit
+##################################################################################
+go athena
+#
+line x loc=0 spac=0.1
+line x loc=8 spac=0.1
+
+line y loc=0 spac=0.1
+line y loc=1 spac=0.5
+line y loc=5 spac=1.0
+# 
+init silicon c.boron=1.0e15 orientation=100 two.d
+structure outfile=bjt_0.str 
+# 
+deposit oxide thick=0.5 divisions=1
+# 
+etch oxide start x=1.00 y=-0.50
+etch cont x=6.50 y=-0.50
+etch cont x=6.50 y=0.00
+etch done x=1.00 y=0.00
+
+#buried#
+
+implant antimony dose=1.0e15 energy=130 tilt=0 rotation=0 crystal 
+structure outfile=bjt_1.str 
+# 
+etch oxide all
+
+#collector#
+epitaxy time=30 minutes temp=1000 thickness=3 dy=0.1 ydy=0 min.dy=0.05 c.phosphor=1.5e15
+#
+deposit oxide thick=0.5 divisions=1
+# 
+etch oxide start x=0.50 y=-3.50
+etch cont x=3.70 y=-3.50
+etch cont x=3.70 y=-3.00
+etch done x=0.50 y=-3.00
+
+structure outfile=bjt_2.str 
+
+#base#
+#diffus time=75 minutes temp=1050 nitro c.boron=5e17
+diffus time=75 minutes temp=1050 nitro c.boron=2e17
+# 
+etch oxide all
+#
+deposit oxide thick=0.5 divisions=1
+# 
+etch oxide start x=1.00 y=-3.50
+etch cont x=2.00 y=-3.50
+etch cont x=2.00 y=-3.00
+etch done x=1.00 y=-3.00
+# 
+etch oxide start x=6.00 y=-3.50
+etch cont x=6.50 y=-3.50
+etch cont x=6.50 y=-3.00
+etch done x=6.00 y=-3.00
+structure outfile=bjt_3.str 
+#
+
+#emitter# 
+diffus time=30 minutes temp=1000 nitro c.antimony=4e19
+# 
+etch oxide all
+# 
+deposit oxide thick=0.6 divisions=5
+# 
+etch oxide start x=3.00 y=-3.60
+etch cont x=3.50 y=-3.60
+etch cont x=3.50 y=-3.00
+etch done x=3.00 y=-3.00
+# 
+etch oxide start x=1.20 y=-3.60
+etch cont x=1.70 y=-3.60
+etch cont x=1.70 y=-3.00
+etch done x=1.20 y=-3.00
+# 
+etch oxide start x=6.10 y=-3.60
+etch cont x=6.40 y=-3.60
+etch cont x=6.40 y=-3.00
+etch done x=6.10 y=-3.00
+
+structure outfile=bjt_4.str 
+# 
+deposit aluminum thick=0.5 divisions=1
+structure outfile=bjt_5.str
+#
+etch aluminum start x=0.00 y=-3.40
+etch cont x=1.00 y=-3.40
+etch cont x=1.00 y=-4.30
+etch done x=0.00 y=-4.30
+# 
+etch aluminum start x=1.90 y=-3.40
+etch cont x=2.80 y=-3.40
+etch cont x=2.80 y=-4.30
+etch done x=1.90 y=-4.30
+# 
+etch aluminum start x=3.70 y=-3.40
+etch cont x=5.90 y=-3.40
+etch cont x=5.90 y=-4.30
+etch done x=3.70 y=-4.30
+# 
+etch aluminum start x=6.60 y=-3.40
+etch cont x=8.00 y=-3.40
+etch cont x=8.00 y=-4.30
+etch done x=6.60 y=-4.30
+s
+# 
+etch aluminum above p1.y=-4.0
+#
+electrode name=emitter x=1.40 y=-3.50
+electrode name=base x=3.20 y=-3.50
+electrode name=collector x=6.20 y=-3.50
+#
+extract name="buried junction depth" xj material="Silicon" mat.occno=1 x.val=1.4 junc.occno=3
+extract name="Exj" xj material="Silicon" mat.occno=1 x.val=1.4 junc.occno=1
+extract name="Bxj" xj material="Silicon" mat.occno=1 x.val=1.4 junc.occno=2
+extract name="BaseWidth" $Bxj-$Exj
+
+structure outfile=bjt.str

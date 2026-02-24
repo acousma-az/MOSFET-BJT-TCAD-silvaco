@@ -1,0 +1,32 @@
+go atlas
+init infile=mosfet.str
+#
+models cvt srh fermi
+#
+solve init
+solve vsubstrate=0
+solve vsource=0 
+solve vdrain=0
+log outf=MOS_test_C-V_high.log
+solve vgate=-3 vstep=0.1 vfinal=3.0 name=gate ac freq=1e7
+log off
+quit
+#
+solve init
+solve vsubstrate=0
+solve vsource=0 
+solve vdrain=0
+log outf=MOS_test_C-V_middle.log
+solve vgate=-3 vstep=0.1 vfinal=3.0 name=gate ac freq=5e3
+log off
+#
+solve init
+solve vsubstrate=0
+solve vsource=0 
+solve vdrain=0
+log outf=MOS_test_C-V_low.log
+solve vgate=-3 vstep=0.1 vfinal=3.0 name=gate ac freq=1e1
+log off
+#
+tonyplot -overlay MOS_test_C-V_high.log MOS_test_C-V_middle.log MOS_test_C-V_low.log
+quit

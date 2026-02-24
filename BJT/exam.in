@@ -1,0 +1,26 @@
+go athena
+
+line x loc=0.00 spac=0.5
+line x loc=15 spac=0.5
+
+line y loc=-6 spac=0.05
+line y loc=-5 spac=0.05
+
+# 
+init silicon orientation=111 two.d
+
+
+# 
+deposit oxide thick=1 divisions=10 
+# 
+etch oxide start x=1.50 y=-7.00 
+etch cont x=1.50 y=-6.00 
+etch cont x=13.00 y=-6.00 
+etch done x=13.00 y=-7.00 
+
+# 
+implant boron dose=1.0e14 energy=50 tilt=0 rotation=0 crystal 
+
+save outfile=exam.str 
+tonyplot exam.str
+

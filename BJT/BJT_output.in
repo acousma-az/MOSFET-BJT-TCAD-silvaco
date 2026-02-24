@@ -1,0 +1,158 @@
+#####################################################
+go atlas
+init infile=bjt.str 
+models bipolar print
+impact selb
+method gummel newton maxtrap=10 climit=1e-4
+
+log off
+solve init
+
+solve vbase=0
+
+contact name=vemitter current
+log outf=BJTbreakdown_1.log
+
+solve vcollector=0.0 vstep=1 vfinal=85 name=collector
+tonyplot BJTbreakdown_1.log
+
+quit                 
+##########################################################
+go atlas 
+init infile=bjt.str 
+MODELS BIPOLAR PRINT
+impact selb
+
+#
+method newton itlimit=25 trap atrap=0.5 maxtrap=4 autonr   nrcriterion=0.1 tol.time=5e-3 dt.min=1e-25
+
+
+#CE
+#
+solve init
+#
+solve vbase=0.05 vstep=0.05 vfinal=0.8 name=base 
+#
+contact name=base current
+#
+solve ibase  =1.e-6
+#
+log outfile=bjt_CE.log
+#
+solve vcollector=0.0 vstep=0.5 vfinal=50 name=collector
+
+
+tonyplot bjt_CE.log
+#quit
+
+#########################################################################################
+              
+go atlas 
+init infile=bjt.str 
+MODELS BIPOLAR PRINT
+impact selb
+
+#
+method newton itlimit=25 trap atrap=0.5 maxtrap=4 autonr   nrcriterion=0.1 tol.time=5e-3 dt.min=1e-25
+
+#CB
+solve init
+solve vemitter=-0.7
+solve vbase=0
+
+#
+log outfile=bjt_CB.log
+#
+solve name=collector vcollector=-0.7 vfinal=100 vstep=0.5
+
+tonyplot bjt_CB.log
+#quit
+############################################################################
+############################################################################
+go atlas
+
+init infile=bjt.str
+
+models bipolar print
+
+contact name=emitter n.poly surf.rec
+
+solve init
+
+contact name=base current
+
+solve ibase=1.e-8
+
+solve vcollector=20
+
+output band.param band.temp qfn qfp con.band val.band
+
+save outf=bjtband.str
+
+#tonyplot bjtband.str
+
+quit
+############################################################################
+############################################################################
+go atlas
+init infile=bjt.str
+
+#
+models bipolar print
+impact selb
+#
+method newton
+#
+#solve init
+#solve vemitter=0
+#solve vbase=0.7
+##contact name=base current
+##solve ibase=3e-6
+##solve vemitter=0
+#log outf=bjt.log
+##solve name=collector vcollector=0 vfinal=10 vstep=0.5
+#solve name=collector vcollector=0 vfinal=60 vstep=1
+#log off
+
+solve init
+solve vbase=0.025
+solve vbase=0.05
+solve vbase=0.1 vstep=0.1 vfinal=0.7 name=base
+
+#定义基极为电流边界
+contact name=base current
+
+#将基极偏置到不同的电流值
+solve ibase=1.e-6
+save outf=bjtex04_1.str master
+solve ibase=2.e-6
+save outf=bjtex04_2.str master
+solve ibase=3.e-6
+save outf=bjtex04_3.str master
+solve ibase=4.e-6
+save outf=bjtex04_4.str master
+solve ibase=5.e-6
+save outf=bjtex04_5.str master
+
+#载入不同基极电流,偏置集电极
+load inf=bjtex04_1.str master
+log outf=bjtex04_1.log 
+solve vcollector=0.0 vstep=0.25 vfinal=50 name=collector
+load inf=bjtex04_2.str master
+log outf=bjtex04_2.log
+solve vcollector=0.0 vstep=0.25 vfinal=50 name=collector
+load inf=bjtex04_3.str master
+log outf=bjtex04_3.log
+solve vcollector=0.0 vstep=0.25 vfinal=50 name=collector
+load inf=bjtex04_4.str master
+log outf=bjtex04_4.log
+solve vcollector=0.0 vstep=0.25 vfinal=50 name=collector
+load inf=bjtex04_5.str master
+log outf=bjtex04_5.log
+solve vcollector=0.0 vstep=0.25 vfinal=50 name=collector
+
+#输出曲线族
+tonyplot -overlay bjtex04_1.log bjtex04_2.log bjtex04_3.log bjtex04_4.log bjtex04_5.log 
+
+save outf=bjt.str master
+

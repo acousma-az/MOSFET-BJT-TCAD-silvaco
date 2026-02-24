@@ -1,0 +1,13 @@
+# Ignore everything by default
+*
+
+# Keep folder structure traversable
+!*/
+
+# Keep simulation input decks and reports
+!*.in
+!*.pdf
+!README.md
+
+# Keep this file itself
+!.gitignore

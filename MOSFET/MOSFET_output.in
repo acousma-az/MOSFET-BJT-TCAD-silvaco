@@ -1,0 +1,423 @@
+
+# ==========================================
+# 1. 仿真第一个器件 (Device A)
+# ==========================================
+go atlas
+init infile=mosfet.str  
+
+# 设置模型
+models mos auger print numcarr=2 temperature=300
+
+method gummel newton
+solve init
+# 偏置设置
+solve init
+solve vsource=0 
+solve vsubstrate=0
+# 设定一个固定的栅压 
+#solve vgate=3.0
+solve vgate=1.0
+# 扫描漏极电压并记录
+#log outf=mos_output_200.log
+#log outf=mos_output_5.log
+#log outf=mos_output_0.log
+#log outf=mos_output_300K_h.log
+log outf=mos_output_300K_l.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 2. 仿真第二个器件 (Device B)
+# ==========================================
+go atlas
+#init infile=mosfet_150.str
+#init infile=mosfet_10.str
+init infile=mosfet.str
+
+
+models mos auger print numcarr=2 temperature=400
+method gummel newton
+
+solve init
+solve vsource=0 
+solve vsubstrate=0
+#solve vsubstrate=-3
+#solve vgate=3.0  
+solve vgate=1.0
+
+#log outf=mos_output_150.log
+#log outf=mos_output_10.log
+#log outf=mos_output_-3.log
+#log outf=mos_output_400K_h.log
+log outf=mos_output_400K_l.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 3. 仿真第三个器件 (Device C)
+# ==========================================
+go atlas
+#init infile=mosfet_100.str
+#init infile=mosfet_15.str
+init infile=mosfet.str
+models mos auger print numcarr=2 temperature=500
+method gummel newton
+
+
+solve init
+solve vsource=0 
+solve vsubstrate=0
+#solve vsubstrate=-6
+#solve vgate=3.0
+solve vgate=1.0
+
+#log outf=mos_output_100.log
+#log outf=mos_output_15.log
+#log outf=mos_output_-6.log
+#log outf=mos_output_500K_h.log
+log outf=mos_output_500K_l.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 4. 同时画出三条曲线
+# ==========================================
+#tonyplot -overlay mos_output_200.log mos_output_150.log mos_output_100.log
+#tonyplot -overlay mos_output_5.log mos_output_10.log mos_output_15.log
+#tonyplot -overlay mos_output_0.log mos_output_-3.log mos_output_-6.log
+#tonyplot -overlay mos_output_300K_h.log mos_output_400K_h.log mos_output_500K_h.log
+tonyplot -overlay mos_output_300K_l.log mos_output_400K_l.log mos_output_500K_l.log
+quit
+#########################################################################################################
+#########################################################################################################
+# ==========================================
+# 1. 第一条曲线：Vds = 0.1V (线性区)
+# ==========================================
+go atlas
+init infile=mosfet.str 
+
+# 设置模型 
+model mos 
+interface qf=1e11
+method newton
+
+# 初始化
+solve init
+solve vsource=0 
+solve vsubstrate=0
+
+# --- 关键设置：偏置漏极电压为 0.1V ---
+solve vdrain=0.1
+# 偏置栅极起始点
+solve vgate=0
+
+# 开启日志记录
+log outf=transfer_vds_0.1.log
+
+# 扫描栅极：从 0V 扫到 4V
+solve vgate=0 vstep=0.1 vfinal=4 name=gate
+
+# 结束记录
+log off
+
+# 提取该条件下的阈值电压
+extract name="vt_vds0.1" (xintercept(maxslope(curve(abs(v."gate"),abs(i."drain"))))- abs(ave(v."drain"))/2.0)
+
+
+# ==========================================
+# 2. 第二条曲线：Vds = 1.0V (过渡/饱和区)
+# ==========================================
+go atlas
+init infile=mosfet.str 
+
+model mos 
+interface qf=1e11
+method newton
+
+solve init
+solve vsource=0 
+solve vsubstrate=0
+
+# --- 偏置漏极电压为 1.0V ---
+solve vdrain=1.0
+solve vgate=0
+
+log outf=transfer_vds_1.0.log
+
+# 扫描栅极
+solve vgate=0 vstep=0.1 vfinal=4 name=gate
+log off
+
+extract name="vt_vds1.0" (xintercept(maxslope(curve(abs(v."gate"),abs(i."drain"))))- abs(ave(v."drain"))/2.0)
+
+
+# ==========================================
+# 3. 第三条曲线：Vds = 2.0V (饱和区)
+# ==========================================
+go atlas
+init infile=mosfet.str 
+
+model mos 
+interface qf=1e11
+method newton
+
+solve init
+solve vsource=0 
+solve vsubstrate=0
+
+# --- 偏置漏极电压为 2.0V ---
+solve vdrain=2.0
+solve vgate=0
+
+log outf=transfer_vds_2.0.log
+
+# 扫描栅极
+solve vgate=0 vstep=0.1 vfinal=4 name=gate
+log off
+
+extract name="vt_vds2.0" (xintercept(maxslope(curve(abs(v."gate"),abs(i."drain"))))- abs(ave(v."drain"))/2.0)
+
+
+# ==========================================
+# 4. 绘图：同时显示三条曲线
+# ==========================================
+tonyplot -overlay transfer_vds_0.1.log transfer_vds_1.0.log transfer_vds_2.0.log
+
+quit
+################################################################################################
+##############################################################################################3
+go atlas
+#不同频率（低频和高频）下的C-V特性
+#init infile=mosfet.str 
+init infile=mosfet_ss.str 
+model cvt srh PRINT
+method newton trap
+solve init
+solve vdrain=0
+solve vgate=-3
+#10hz
+#log outf=CV_low.log master
+log outf=CV_low_ss.log master
+solve vstep=0.1 vfinal=4 name=gate ac freq=1e1  aname=gate
+log off
+
+solve init
+solve vdrain=0
+solve vgate=-3
+#10000Khz
+#log outf=CV_high.log master
+log outf=CV_high_ss.log master
+solve vstep=0.1 vfinal=6 name=gate ac freq=1e6 aname=gate
+log off
+#tonyplot CV_low.log CV_high.log
+tonyplot CV_low_ss.log CV_high_ss.log
+quit
+#################################################################
+go atlas
+init infile=mosfet.str 
+
+#阈值电压
+init infile=mosfet.str 
+model mos
+#model kla shi auger hcte.el print temperature=300
+#界面电荷 SiO2 和 Si 的接触是不理想的，存在界面态，固定的界面电荷,譬如悬挂键和可动离子
+interface qf=1e11
+method newton
+#method gummel newton
+#求解初始状态
+solve init
+solve vdrain=0.5
+#存储结果
+log outf=mos_transverse.log
+#设置栅压起始栅压为0伏最终栅压为4伏研究转移特性
+solve vgate=0 vstep=0.1 vfinal=4 name=gate
+output ex.velocity
+
+log off
+#开启电压提取：
+#extract name="nvt"(xintercept(maxslope(curve(abs(v."gate"),abs(i."drain"))))- abs(ave(v."drain"))/2.0)
+extract name="nvt"(xintercept(maxslope(curve(abs(v."gate"),abs(i."drain"))))- abs(ave(v."drain"))/2.0)
+tonyplot mos_transverse.log
+quit
+############################################################
+go atlas
+init infile=mosfet.str 
+#直流输出特性
+
+models mos print numcarr=2
+#model kla shi auger hcte.el print temperature=300
+method gummel newton
+solve init
+#设置栅极电压
+solve vgate=1 outf=solve_tmp0_Lhl
+solve vgate=2 outf=solve_tmp1_Lhl
+solve vgate=3 outf=solve_tmp2_Lhl
+solve vgate=4 outf=solve_tmp3_Lhl
+solve vgate=5 outf=solve_tmp4_Lhl
+solve vgate=6 outf=solve_tmp5_Lhl
+#加载文件和步进 Vd
+#设置栅极电压为 solve vgate=0.5 时研究输出特性
+load infile=solve_tmp0_Lhl
+log outf=mos_output_0.log
+#设置漏极电压起始电压为 0 伏最终电压为1后续同样设置
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+#设置栅极电压为 solve vgate=1 时研究输出特性
+load infile=solve_tmp1_Lhl
+log outf=mos_output_1.log
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+#设置栅极电压为 solve vgate=2 时研究输出特性
+load infile=solve_tmp2_Lhl
+log outf=mos_output_2.log
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+#设置栅极电压为 solve vgate=2 时研究输出特性
+load infile=solve_tmp3_Lhl
+log outf=mos_output_3.log
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+#设置栅极电压为 solve vgate=2.5 时研究输出特性
+load infile=solve_tmp4_Lhl
+log outf=mos_output_4.log
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+#设置栅极电压为 solve vgate=3.0 时研究输出特性
+load infile=solve_tmp5_Lhl
+log outf=mos_output_5.log
+solve name=drain vdrain=0 vfinal=6 vstep=0.1
+tonyplot -overlay -st mos_output_0.log mos_output_1.log mos_output_2.log mos_output_3.log mos_output_4.log mos_output_5.log
+quit
+
+################################################################################################
+# ==========================================
+# 1. 衬底偏置 = +6V (正偏，电流很大)
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步升压到 6V
+solve vsubstrate=0 vstep=1 vfinal=6 name=substrate
+
+log outf=mos_sub_pos6.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 2. 衬底偏置 = +4V
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步升压到 4V
+solve vsubstrate=0 vstep=1 vfinal=4 name=substrate
+
+log outf=mos_sub_pos4.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 3. 衬底偏置 = +2V
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步升压到 2V
+solve vsubstrate=0 vstep=0.5 vfinal=2 name=substrate
+
+log outf=mos_sub_pos2.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 4. 衬底偏置 = 0V (基准)
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+solve vsubstrate=0
+
+log outf=mos_sub_0.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 5. 衬底偏置 = -2V (反偏)
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步降压到 -2V
+solve vsubstrate=0 vstep=-0.5 vfinal=-2 name=substrate
+
+log outf=mos_sub_neg2.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 6. 衬底偏置 = -4V
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步降压到 -4V
+solve vsubstrate=0 vstep=-1 vfinal=-4 name=substrate
+
+log outf=mos_sub_neg4.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 7. 衬底偏置 = -6V (强反偏)
+# ==========================================
+go atlas
+init infile=mosfet.str
+models mos print numcarr=2
+method gummel newton trap
+
+solve init
+solve vsource=0 
+solve vgate=3.0
+# 缓步降压到 -6V
+solve vsubstrate=0 vstep=-1 vfinal=-6 name=substrate
+
+log outf=mos_sub_neg6.log
+solve vdrain=0 vstep=0.2 vfinal=5 name=drain
+log off
+
+# ==========================================
+# 最后一步：同时画出7条曲线
+# ==========================================
+tonyplot -overlay mos_sub_pos6.log mos_sub_pos4.log mos_sub_pos2.log mos_sub_0.log mos_sub_neg2.log mos_sub_neg4.log mos_sub_neg6.log
+
+quit
+
+
+
+
+###################################################################################################################
